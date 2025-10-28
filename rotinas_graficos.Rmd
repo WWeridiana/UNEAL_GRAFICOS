@@ -1,0 +1,200 @@
+---
+title: "GRAFICOS UNEAL"
+output: html_notebook
+---
+```{r}
+library("ggplot2")
+library("dplyr")
+```
+
+#Gráfico de Pizza
+```{r}
+# Criar o data frame
+dados <- data.frame(
+  Escolaridade = c("Fundamental", "Médio", "Superior"),
+  Quantidade = c(150, 120, 30)
+)
+
+# Calcular porcentagem e preparar dados
+dados <- dados %>%
+  mutate(
+    Porcentagem = Quantidade / sum(Quantidade) * 100,
+    Label = paste0(Escolaridade, "\n", round(Porcentagem, 1), "%")
+  )
+
+# Gráfico de pizza com ggplot2
+ggplot(dados, aes(x = "", y = Quantidade, fill = Escolaridade)) +
+  geom_bar(stat = "identity", width = 1) +
+  coord_polar(theta = "y") +
+  geom_text(aes(label = Label), 
+            position = position_stack(vjust = 0.5), 
+            size = 4) +
+  labs(title = "Distribuição da Escolaridade dos Colaboradores") +
+  theme_void() +  # Remove eixos e grade
+  scale_fill_brewer(palette = "Pastel1")  # Cores agradáveis
+
+#salvar
+ggsave("C://Users//wanyw//OneDrive//Área de Trabalho//UNEAL//AULAS//PONTO 3//pizza.jpeg", width = 7, height = 6, dpi = 300)
+```
+```{r}
+# Gerar dados simulados
+set.seed(42)  # Para garantir que a simulação seja reproduzível
+n_colaboradores <- 300  # Número total de colaboradores
+
+# Simulando o número de filhos
+num_filhos <- sample(0:5, n_colaboradores, replace = TRUE, prob = c(0.1, 0.2, 0.4, 0.15, 0.1, 0.05))
+
+# Criar um data frame
+dados_filhos <- data.frame(Filhos = factor(num_filhos, levels = 0:5))
+
+# Gráfico de barras
+ggplot(dados_filhos, aes(x = Filhos)) +
+  geom_bar(fill = "lightblue", color = "black") +
+  labs(title = "Número de Filhos dos Colaboradores", 
+       x = "Número de Filhos", 
+       y = "Quantidade de Colaboradores") +
+  theme_minimal() +
+  theme(axis.text.x = element_text(size = 12), 
+        axis.title = element_text(size = 14)) +
+  scale_x_discrete(labels = c("0", "1", "2", "3", "4", "5"))
+
+
+ggsave("C://Users//wanyw//OneDrive//Área de Trabalho//UNEAL//AULAS//PONTO 3//setores.jpeg", width = 7, height = 6, dpi = 300)
+````
+```{r}
+
+# Dados fornecidos
+classes <- c(0, 2, 4, 6, 8, 10)  # Limites das classes
+frequencias <- c(5, 3, 12, 12, 4)  # Frequências das classes
+
+# Gerar os dados simulados a partir das classes e frequências
+dados_simulados <- unlist(mapply(function(x, y) rep(x, y), 
+                                seq(0, 8, by = 2), 
+                                frequencias))
+
+# Gráfico de histograma
+ggplot(data.frame(x = dados_simulados), aes(x = x)) +
+  geom_histogram(bins = 5, 
+                 fill = "lightblue", 
+                 color = "black", 
+                 boundary = 0) +
+  labs(title = "Histograma",
+       x = "Valores",
+       y = "Frequência") +
+  theme_minimal()
+
+ggsave("C://Users//wanyw//OneDrive//Área de Trabalho//UNEAL//AULAS//PONTO 3//hist.jpeg", width = 7, height = 6, dpi = 300)
+
+```
+
+##Gráfico de tendência crescente, decrescente e ausência de tendência.
+
+```{r}
+# semente
+set.seed(123)
+
+# Gerar dados
+x <- 1:30
+dados <- data.frame(
+  x = rep(x, 3),
+  y = c(2 * x + rnorm(30, 0, 5),       # Crescente
+        60 - 2 * x + rnorm(30, 0, 5),  # Decrescente
+        rnorm(30, 50, 10)),             # Sem tendência
+  tipo = rep(c("Tendência Crescente", 
+               "Tendência Decrescente", 
+               "Sem Tendência"), each = 30)
+)
+
+# Criar gráfico
+ggplot(dados, aes(x = x, y = y, color = tipo)) +
+  geom_point(size = 2) +                     # pontos
+  geom_smooth(method = "lm", se = FALSE, linetype = "dashed") +  # linha de tendência
+  facet_wrap(~ tipo, scales = "free_y") +     # um painel por tipo
+  scale_color_manual(values = c("steelblue", "darkgreen", "orange")) +
+  labs(
+    title = "Gráficos de Dispersão",
+    x = "Variável X",
+    y = "Variável Y",
+    color = "Tipo de relação"
+  ) +
+  theme_minimal(base_size = 13) +
+  theme(
+    legend.position = "none",
+    strip.text = element_text(face = "bold", size = 12),
+    plot.title = element_text(hjust = 0.5, face = "bold")
+  )
+
+ggsave("C://Users//wanyw//OneDrive//Área de Trabalho//UNEAL//AULAS//PONTO 3//dispersao.jpeg", width = 7, height = 6, dpi = 300)
+```
+```{r}
+# Garantir reprodutibilidade
+set.seed(123)
+
+# Criar vetor de anos
+anos <- 2000:2020
+
+# Criar três séries fictícias (exemplo didático)
+serie_A <- 50 + 2 * (1:length(anos)) + rnorm(length(anos), 0, 5)   # tendência crescente
+serie_B <- 100 - 3 * (1:length(anos)) + rnorm(length(anos), 0, 5)  # tendência decrescente
+serie_C <- 70 + rnorm(length(anos), 0, 10)                         # variação irregular
+
+# Organizar em data frame longo (formato tidy)
+dados <- data.frame(
+  Ano = rep(anos, times = 3),
+  Valor = c(serie_A, serie_B, serie_C),
+  Série = rep(c("Maceió", "Penedo", "Arapiraca"), each = length(anos))
+)
+
+# Criar o gráfico
+ggplot(dados, aes(x = Ano, y = Valor, color = Série)) +
+  geom_line(size = 1.3) +                         # linhas principais
+  geom_point(size = 2) +                          # pontos nos anos
+  scale_color_manual(values = c("steelblue", "darkgreen", "orange")) +
+  labs(
+    title = "Notificações de dengue (2000–2020)",
+    x = "Ano",
+    y = "nº de casos",
+    color = "Série"
+  ) +
+  theme_minimal(base_size = 13) +
+  theme(
+    plot.title = element_text(hjust = 0.5, face = "bold"),
+    plot.subtitle = element_text(hjust = 0.5),
+    legend.position = "bottom"
+  )
+ggsave("C://Users//wanyw//OneDrive//Área de Trabalho//UNEAL//AULAS//PONTO 3//linhas.jpeg", width = 7, height = 6, dpi = 300)
+
+```
+```{r}
+set.seed(123)
+
+# Criar dados fictícios para 4 grupos
+dados <- data.frame(
+  Grupo = rep(c("Grupo A", "Grupo B", "Grupo C", "Grupo D"), each = 50),
+  Valor = c(
+    rnorm(50, mean = 50, sd = 5),   # Grupo A - média moderada
+    rnorm(50, mean = 60, sd = 8),   # Grupo B - média mais alta
+    rnorm(50, mean = 55, sd = 3),   # Grupo C - mais homogêneo
+    rnorm(50, mean = 45, sd = 10)   # Grupo D - mais disperso
+  )
+)
+
+# Criar o gráfico de boxplots
+ggplot(dados, aes(x = Grupo, y = Valor, fill = Grupo)) +
+  geom_boxplot(alpha = 0.8, outlier.color = "red", outlier.shape = 16) +
+  scale_fill_manual(values = c("steelblue", "orange", "darkgreen", "violet")) +
+  labs(
+    title = "Comparação de 4 Grupos ",
+    subtitle = "Distribuição dos valores em cada grupo",
+    x = "Grupo",
+    y = "Valor observado"
+  ) +
+  theme_minimal(base_size = 13) +
+  theme(
+    plot.title = element_text(hjust = 0.5, face = "bold"),
+    plot.subtitle = element_text(hjust = 0.5),
+    legend.position = "none"
+  )
+
+ggsave("C://Users//wanyw//OneDrive//Área de Trabalho//UNEAL//AULAS//PONTO 3//BOXS.jpeg", width = 7, height = 6, dpi = 300)
+```
